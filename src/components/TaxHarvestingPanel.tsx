@@ -52,8 +52,11 @@ export default function TaxHarvestingPanel({ ledger, transactions, entries, hold
         if (unrealized >= -1) return [];
         const assumedSaleDate = "2027-03-26"; // provisional Friday before the requested Sunday cut-off
         const [year, month, day] = acquiredAt.split("-").map(Number);
-        const target = new Date(Date.UTC(year, month - 1 + 12, day));
-        const longTermDate = target.toISOString().slice(0, 10);
+        const targetMonth = month - 1 + 12;
+        const targetYear = year + Math.floor(targetMonth / 12);
+        const normalizedMonth = targetMonth % 12;
+        const lastDay = new Date(Date.UTC(targetYear, normalizedMonth + 1, 0)).getUTCDate();
+        const longTermDate = new Date(Date.UTC(targetYear, normalizedMonth, Math.min(day, lastDay))).toISOString().slice(0, 10);
         const category = assumedSaleDate > longTermDate ? "LTCL" : "STCL";
         const lossPerShare = Math.abs(unrealized) / lot.remainingQuantity;
         const requiredLoss = category === "STCL"
