@@ -781,7 +781,7 @@ h3 {
 .tax-fy select, .tax-entry-form input, .tax-entry-form select { min-width: 150px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 13px; }
 .tax-deadline { display: grid; gap: 4px; margin: 16px 0; padding: 12px 14px; border: 1px solid #f0dfbd; border-radius: 10px; background: #fffaf1; color: #765d38; font-size: 13px; }
 .tax-deadline span { line-height: 1.5; }
-.tax-metrics, .tax-targets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0 20px; }
+.tax-metrics, .tax-targets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 14px 0 20px; }
 .tax-metrics > div, .tax-targets > div { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
 .tax-metrics span, .tax-targets span { display: block; color: var(--muted); font-size: 11px; line-height: 1.4; }
 .tax-metrics strong, .tax-targets strong { display: block; margin: 7px 0 4px; font-family: "Manrope", sans-serif; font-size: clamp(15px, 2vw, 21px); overflow-wrap: anywhere; }
