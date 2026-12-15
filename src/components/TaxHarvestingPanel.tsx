@@ -10,6 +10,7 @@ interface Props {
   ledger: LedgerResult | null;
   transactions: CanonicalTransaction[];
   entries: ExternalTaxEntry[];
+  holdingPrices: Record<string, number>;
   onAdd: (entry: ExternalTaxEntry) => void;
   onRemove: (id: string) => void;
 }
@@ -24,7 +25,7 @@ function currentFinancialYear(): string {
   return now.getMonth() < 3 ? `${year - 1}-${String(year).slice(-2)}` : `${year}-${String(year + 1).slice(-2)}`;
 }
 
-export default function TaxHarvestingPanel({ ledger, transactions, entries, onAdd, onRemove }: Props) {
+export default function TaxHarvestingPanel({ ledger, transactions, entries, holdingPrices, onAdd, onRemove }: Props) {
   const [financialYear, setFinancialYear] = useState(currentFinancialYear());
   const [category, setCategory] = useState<"stcg" | "ltcg">("stcg");
   const [direction, setDirection] = useState<"gain" | "loss">("gain");
@@ -36,6 +37,44 @@ export default function TaxHarvestingPanel({ ledger, transactions, entries, onAd
     [ledger, transactions, entries, financialYear],
   );
   const numericAmount = Number(amount);
+  const lossCandidates = useMemo(() => {
+    if (!ledger) return [];
+    const dateById = new Map(transactions.map((transaction) => [transaction.transactionId, transaction.occurredAt.slice(0, 10)]));
+    return ledger.instruments.flatMap((instrument) => {
+      const price = holdingPrices[instrument.instrumentId];
+      if (!(price > 0)) return [];
+      return instrument.lots.flatMap((lot) => {
+        if (lot.remainingQuantity <= 0 || lot.remainingCostTotal === null) return [];
+        const rootId = lot.openedByTransactionId.split(">").at(-1)!;
+        const acquiredAt = dateById.get(rootId);
+        if (!acquiredAt || !/(?:^|:)INE[A-Z0-9]{9}$/.test(instrument.instrumentId)) return [];
+        const unrealized = price * lot.remainingQuantity - lot.remainingCostTotal;
+        if (unrealized >= -1) return [];
+        const assumedSaleDate = "2027-03-26"; // provisional Friday before the requested Sunday cut-off
+        const [year, month, day] = acquiredAt.split("-").map(Number);
+        const target = new Date(Date.UTC(year, month - 1 + 12, day));
+        const longTermDate = target.toISOString().slice(0, 10);
+        const category = assumedSaleDate > longTermDate ? "LTCL" : "STCL";
+        const lossPerShare = Math.abs(unrealized) / lot.remainingQuantity;
+        const requiredLoss = category === "STCL"
+          ? (summary.remainingStcgLossTarget > 0 ? summary.remainingStcgLossTarget : summary.remainingLtcgLossTarget)
+          : summary.remainingLtcgLossTarget;
+        const suggestedQuantity = requiredLoss > 0 ? Math.min(lot.remainingQuantity, Math.ceil(requiredLoss / lossPerShare)) : 0;
+        return [{
+          key: instrument.instrumentId + "|" + lot.openedByTransactionId,
+          instrumentId: instrument.instrumentId,
+          acquiredAt,
+          category,
+          quantity: lot.remainingQuantity,
+          price,
+          unrealizedLoss: Math.abs(unrealized),
+          lossPerShare,
+          suggestedQuantity,
+          estimatedLoss: suggestedQuantity * lossPerShare,
+        }];
+      });
+    }).sort((a, b) => (a.category === b.category ? b.unrealizedLoss - a.unrealizedLoss : a.category === "STCL" ? -1 : 1));
+  }, [ledger, transactions, holdingPrices, summary.remainingStcgLossTarget, summary.remainingLtcgLossTarget]);
   const canSave = source.trim().length > 0 && Number.isFinite(numericAmount) && numericAmount > 0;
 
   function addEntry() {
@@ -84,7 +123,7 @@ export default function TaxHarvestingPanel({ ledger, transactions, entries, onAd
       <h3>How much loss would bring this estimate to zero?</h3>
       <div className="tax-targets">
         <div><span>Additional short-term loss target</span><strong>{money(summary.remainingStcgLossTarget)}</strong><small>Offsets remaining STCG first; any excess STCL may offset LTCG.</small></div>
-        <div><span>Additional long-term loss target</span><strong>{money(summary.remainingLtcgLossTarget)}</strong><small>Only needed above the remaining annual LTCG exemption.</small></div>
+        <div><span>Additional loss target for LTCG</span><strong>{money(summary.remainingLtcgLossTarget)}</strong><small>STCL or LTCL may offset LTCG, after STCG is cleared.</small></div>
       </div>
 
       <div className="tax-breakdown">
@@ -101,6 +140,26 @@ export default function TaxHarvestingPanel({ ledger, transactions, entries, onAd
             <tr><td>Estimated tax</td><td>{money(summary.estimatedStcgTax)}</td><td>{money(summary.estimatedLtcgTax)}</td></tr>
           </tbody>
         </table>
+      </div>
+
+      <div className="tax-breakdown">
+        <h3>Unrealised loss lots to review</h3>
+        <p className="home-note">Potential losses are estimated from the latest Zerodha holding prices and remaining FIFO lots. These are candidates to review, not automatic sell instructions.</p>
+        {lossCandidates.length > 0 ? (
+          <div className="position-table-wrap">
+            <table className="position-table">
+              <thead><tr><th>Instrument</th><th>Acquired</th><th>Tax bucket*</th><th>Available qty</th><th>Price</th><th>Potential loss</th><th>Approx. qty to target</th></tr></thead>
+              <tbody>{lossCandidates.map((candidate) => (
+                <tr key={candidate.key}>
+                  <td>{candidate.instrumentId}</td><td>{candidate.acquiredAt}</td><td>{candidate.category}</td>
+                  <td>{candidate.quantity}</td><td>{money(candidate.price)}</td><td>{money(candidate.unrealizedLoss)}</td>
+                  <td>{candidate.suggestedQuantity > 0 ? `${candidate.suggestedQuantity} · ~${money(candidate.estimatedLoss)} loss` : "—"}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        ) : <p className="home-note">No eligible unrealised-loss lots can be calculated yet. Connect Zerodha to load current holding prices and ensure acquisition history is complete.</p>}
+        <p className="home-note">* Tax bucket assumes a sale on 26 March 2027 as a provisional planning date. 28 March 2027 is a Sunday; the actual last eligible trading session and tax transfer date must be checked against the exchange calendar and current rules.</p>
       </div>
 
       <div className="tax-entry-section">
@@ -148,7 +207,7 @@ export default function TaxHarvestingPanel({ ledger, transactions, entries, onAd
           {summary.unknownAllocationCount > 0 ? <li>{summary.unknownAllocationCount} Zerodha sale-lot allocation(s) could not be classified and are excluded from the STCG/LTCG estimate.</li> : null}
           {summary.incompleteLedger ? <li>Trade history or acquisition details are incomplete. Do not treat this as a final tax computation.</li> : null}
         </ul>
-        <p>Current release calculates a tax estimate and loss targets; it does not yet generate a lot-by-lot sell quantity or repurchase instruction. Repurchase scenarios will remain disabled until the applicable anti-avoidance rules and transaction conditions are reviewed. No trades are ever executed by this app.</p>
+        <p>Suggested quantities are approximate and based on today’s quoted price remaining unchanged through the sale date. Review the exposure, liquidity, transaction charges and tax eligibility before deciding. Repurchase scenarios will remain disabled until the applicable anti-avoidance rules and transaction conditions are reviewed. No trades are ever executed by this app.</p>
       </div>
     </section>
   );
