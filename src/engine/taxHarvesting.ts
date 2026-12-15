@@ -77,9 +77,11 @@ function sumExternal(entries: ExternalTaxEntry[], fy: string, category: "stcg" |
 function classifySales(
   sales: RealizedSale[],
   rules: TaxRuleSet,
-): { stcg: number; ltcg: number; unknown: number } {
-  let stcg = 0;
-  let ltcg = 0;
+): { stcgGains: number; stcgLosses: number; ltcgGains: number; ltcgLosses: number; unknown: number } {
+  let stcgGains = 0;
+  let stcgLosses = 0;
+  let ltcgGains = 0;
+  let ltcgLosses = 0;
   let unknown = 0;
   for (const sale of sales) {
     if (!isInFinancialYear(sale.soldAt, rules)) continue;
@@ -94,11 +96,16 @@ function classifySales(
         unknown += 1;
         continue;
       }
-      if (isLongTerm(allocation.acquiredAt, sale.soldAt, rules.holdingPeriodMonths)) ltcg += allocation.gain;
-      else stcg += allocation.gain;
+      if (isLongTerm(allocation.acquiredAt, sale.soldAt, rules.holdingPeriodMonths)) {
+        if (allocation.gain >= 0) ltcgGains += allocation.gain;
+        else ltcgLosses -= allocation.gain;
+      } else {
+        if (allocation.gain >= 0) stcgGains += allocation.gain;
+        else stcgLosses -= allocation.gain;
+      }
     }
   }
-  return { stcg, ltcg, unknown };
+  return { stcgGains, stcgLosses, ltcgGains, ltcgLosses, unknown };
 }
 
 export function calculateTaxHarvesting(
@@ -114,14 +121,20 @@ export function calculateTaxHarvesting(
   );
   const externalStcg = sumExternal(externalEntries, financialYear, "stcg");
   const externalLtcg = sumExternal(externalEntries, financialYear, "ltcg");
-  const stcgBeforeSetoff = classified.stcg + externalStcg;
-  const ltcgBeforeSetoff = classified.ltcg + externalLtcg;
+  const externalStcgGains = externalEntries.filter((entry) => entry.financialYear === financialYear && entry.category === "stcg" && entry.amount > 0).reduce((sum, entry) => sum + entry.amount, 0);
+  const externalStcgLosses = externalEntries.filter((entry) => entry.financialYear === financialYear && entry.category === "stcg" && entry.amount < 0).reduce((sum, entry) => sum - entry.amount, 0);
+  const externalLtcgGains = externalEntries.filter((entry) => entry.financialYear === financialYear && entry.category === "ltcg" && entry.amount > 0).reduce((sum, entry) => sum + entry.amount, 0);
+  const externalLtcgLosses = externalEntries.filter((entry) => entry.financialYear === financialYear && entry.category === "ltcg" && entry.amount < 0).reduce((sum, entry) => sum - entry.amount, 0);
+  const zerodhaStcg = classified.stcgGains - classified.stcgLosses;
+  const zerodhaLtcg = classified.ltcgGains - classified.ltcgLosses;
+  const stcgBeforeSetoff = zerodhaStcg + externalStcg;
+  const ltcgBeforeSetoff = zerodhaLtcg + externalLtcg;
 
-  // Capital-loss set-off: STCL can offset either category; LTCL can offset only LTCG.
-  const stclAvailable = Math.max(0, -stcgBeforeSetoff);
-  const ltclAvailable = Math.max(0, -ltcgBeforeSetoff);
-  const positiveStcg = Math.max(0, stcgBeforeSetoff);
-  const positiveLtcg = Math.max(0, ltcgBeforeSetoff);
+  // Preserve gain/loss buckets separately so the UI can show actual set-off amounts.
+  const stclAvailable = classified.stcgLosses + externalStcgLosses;
+  const ltclAvailable = classified.ltcgLosses + externalLtcgLosses;
+  const positiveStcg = classified.stcgGains + externalStcgGains;
+  const positiveLtcg = classified.ltcgGains + externalLtcgGains;
   const stclUsedAgainstStcg = Math.min(stclAvailable, positiveStcg);
   const stcgAfterStcl = positiveStcg - stclUsedAgainstStcg;
   const stclUsedAgainstLtcg = Math.min(stclAvailable - stclUsedAgainstStcg, positiveLtcg);
@@ -144,8 +157,8 @@ export function calculateTaxHarvesting(
   if (transactions.length === 0) assumptions.push("No Zerodha transaction history is loaded.");
   return {
     financialYear,
-    zerodhaStcg: classified.stcg,
-    zerodhaLtcg: classified.ltcg,
+    zerodhaStcg,
+    zerodhaLtcg,
     externalStcg,
     externalLtcg,
     stcgBeforeSetoff,
