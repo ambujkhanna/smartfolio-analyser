@@ -48,7 +48,7 @@ describe("calculateTaxHarvesting", () => {
       instruments: [{
         instrumentId: "NSE:INE002A01018",
         realizedSales: [{
-          transactionId: "sale-1", instrumentId: "NSE:INE002A01018", soldAt: "2026-12-01", quantity: 2, netProceeds: 300, costBasis: 220, gain: 80,
+          transactionId: "sale-1", instrumentId: "NSE:INE002A01018", soldAt: "2026-12-01", quantity: 2, netProceeds: 300, costBasis: 220, gain: 80, orderReliable: true,
           allocations: [
             { lotTransactionId: "buy-old", acquiredAt: "2025-01-01", quantity: 1, costBasis: 100, netProceeds: 150, gain: 50 },
             { lotTransactionId: "buy-new", acquiredAt: "2026-06-01", quantity: 1, costBasis: 120, netProceeds: 150, gain: 30 },
@@ -66,6 +66,22 @@ describe("calculateTaxHarvesting", () => {
     expect(result.stclUsedAgainstLtcg).toBe(50000);
     expect(result.remainingLtcg).toBe(50000);
     expect(result.taxableLtcg).toBe(0);
+  });
+
+  it("excludes ambiguous same-day sale ordering from tax totals", () => {
+    const ledger = {
+      ...emptyLedger,
+      instruments: [{
+        instrumentId: "INE002A01018",
+        realizedSales: [{
+          transactionId: "sale-ambiguous", instrumentId: "INE002A01018", soldAt: "2026-12-01", quantity: 1, netProceeds: 150, costBasis: 100, gain: 50, orderReliable: false,
+          allocations: [{ lotTransactionId: "buy-1", acquiredAt: "2025-01-01", quantity: 1, costBasis: 100, netProceeds: 150, gain: 50 }],
+        }],
+      } as unknown as LedgerResult["instruments"][number]],
+    } as LedgerResult;
+    const result = calculateTaxHarvesting(ledger, [], [], "2026-27");
+    expect(result.zerodhaLtcg).toBe(0);
+    expect(result.unknownAllocationCount).toBe(1);
   });
 
 });
