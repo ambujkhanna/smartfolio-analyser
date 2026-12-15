@@ -767,7 +767,7 @@ export default function HomeApp() {
             Restore backup
             <input id="restore-backup" type="file" accept=".json,application/json" hidden onChange={(event) => void restoreBackup(event)} />
           </label>
-          <button type="button" className="link-button" onClick={() => void deleteSaved()} disabled={saved.transactions.length === 0}>
+          <button type="button" className="link-button" onClick={() => void deleteSaved()} disabled={saved.transactions.length === 0 && saved.taxEntries.length === 0}>
             Delete saved data
           </button>
         </div>
