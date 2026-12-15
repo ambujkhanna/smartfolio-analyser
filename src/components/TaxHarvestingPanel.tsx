@@ -11,6 +11,7 @@ interface Props {
   transactions: CanonicalTransaction[];
   entries: ExternalTaxEntry[];
   holdingPrices: Record<string, number>;
+  labelOf: (instrumentId: string) => string;
   onAdd: (entry: ExternalTaxEntry) => void;
   onRemove: (id: string) => void;
 }
@@ -25,7 +26,7 @@ function currentFinancialYear(): string {
   return now.getMonth() < 3 ? `${year - 1}-${String(year).slice(-2)}` : `${year}-${String(year + 1).slice(-2)}`;
 }
 
-export default function TaxHarvestingPanel({ ledger, transactions, entries, holdingPrices, onAdd, onRemove }: Props) {
+export default function TaxHarvestingPanel({ ledger, transactions, entries, holdingPrices, labelOf, onAdd, onRemove }: Props) {
   const [financialYear, setFinancialYear] = useState(currentFinancialYear());
   const [category, setCategory] = useState<"stcg" | "ltcg">("stcg");
   const [direction, setDirection] = useState<"gain" | "loss">("gain");
@@ -154,7 +155,7 @@ export default function TaxHarvestingPanel({ ledger, transactions, entries, hold
               <thead><tr><th>Instrument</th><th>Acquired</th><th>Tax bucket*</th><th>Available qty</th><th>Price</th><th>Potential loss</th><th>Approx. qty to target</th></tr></thead>
               <tbody>{lossCandidates.map((candidate) => (
                 <tr key={candidate.key}>
-                  <td>{candidate.instrumentId}</td><td>{candidate.acquiredAt}</td><td>{candidate.category}</td>
+                  <td>{labelOf(candidate.instrumentId)}<small>{candidate.instrumentId}</small></td><td>{candidate.acquiredAt}</td><td>{candidate.category}</td>
                   <td>{candidate.quantity}</td><td>{money(candidate.price)}</td><td>{money(candidate.unrealizedLoss)}</td>
                   <td>{candidate.suggestedQuantity > 0 ? `${candidate.suggestedQuantity} · ~${money(candidate.estimatedLoss)} loss` : "—"}</td>
                 </tr>
@@ -167,7 +168,7 @@ export default function TaxHarvestingPanel({ ledger, transactions, entries, hold
 
       <div className="tax-entry-section">
         <h3>Add gains/losses from outside Zerodha</h3>
-        <p className="home-note">Enter the net STCG or LTCG for this financial year from another broker, demat account or eligible equity fund. Add gains as positive amounts and losses as negative amounts using the gain/loss selector.</p>
+        <p className="home-note">Enter net STCG or LTCG for this financial year from another broker or demat account. Use this special-rate section only for listed equity / equity-oriented transactions that qualify for the applicable STT conditions; other asset classes are not yet modelled. Add gains as positive amounts and losses as negative amounts using the gain/loss selector.</p>
         <div className="tax-entry-form">
           <label>Category
             <select value={category} onChange={(event) => setCategory(event.target.value as "stcg" | "ltcg")}>
