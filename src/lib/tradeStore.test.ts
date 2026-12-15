@@ -38,4 +38,14 @@ describe("tradeStore", () => {
     damaged.transactions[0].quantity = -5;
     expect(fromBackup(JSON.stringify(damaged))).toMatch(/damaged/);
   });
+  it("round-trips external broker STCG/LTCG entries in a backup", () => {
+    const taxEntries = [
+      { id: "external-stcg", financialYear: "2026-27", category: "stcg" as const, amount: 25000, source: "Upstox", note: "Annual statement", enteredAt: "2026-12-15T10:00:00.000Z" },
+      { id: "external-ltcl", financialYear: "2026-27", category: "ltcg" as const, amount: -12500, source: "Other demat", enteredAt: "2026-12-15T10:01:00.000Z" },
+    ];
+    const restored = fromBackup(toBackup({ ...EMPTY_HISTORY, taxEntries }));
+    expect(typeof restored).not.toBe("string");
+    if (typeof restored !== "string") expect(restored.taxEntries).toEqual(taxEntries);
+  });
+
 });

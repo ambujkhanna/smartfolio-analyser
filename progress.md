@@ -1,11 +1,15 @@
 # Smartfolio Analyser — Progress Tracker
 
-**Last updated:** 11 November 2026  
+**Last updated:** 15 December 2026  
 **Repository:** https://github.com/ambujkhanna/smartfolio-analyser  
-**Implementation branch:** `feat/reliable-pnl-foundation`  
+**Source-of-truth branch:** `main` · **Active feature branch:** `feature/tax-harvesting`  
 **Documentation PR:** https://github.com/ambujkhanna/smartfolio-analyser/pull/1
 
 > This file is updated after each implementation task. Status reflects verified repository state and checks actually run.
+
+## Latest update — 15 December 2026
+
+Work is in progress on branch `feature/tax-harvesting` (based on current `main` commit `3d3e37cf479bc088fd9623870e21b4480771f62d`). The Tax Harvesting tab now combines Zerodha FIFO sale-lot classification with manual signed STCG/LTCG entries from other brokers, persists those entries in IndexedDB and backups, estimates FY 2026–27 special-rate tax, and lists unrealised FIFO loss lots when Zerodha holding prices are available. See [docs/TAX_HARVESTING_RULES.md](docs/TAX_HARVESTING_RULES.md) and [docs/handover/PROGRESS_AND_TODO.md](docs/handover/PROGRESS_AND_TODO.md). CI/UI validation is pending; do not merge to `main` until the PR passes and the owner reviews the estimate. Carry-forward losses, transaction charges, combined quantity optimization and repurchase scenarios remain open.
 
 ## Current status
 

@@ -1,11 +1,26 @@
 # Smartfolio Analyser — Implementation Plan
 
-**Last updated:** 29 October 2026  
+**Last updated:** 15 December 2026  
 **Repository:** https://github.com/ambujkhanna/smartfolio-analyser  
-**Implementation branch:** `feat/reliable-pnl-foundation`  
+**Source-of-truth branch:** `main` · **Active feature branch:** `feature/tax-harvesting`  
 **Documentation PR:** https://github.com/ambujkhanna/smartfolio-analyser/pull/1
 
 This is an executable task plan. Complete one task at a time. After each task, update `progress.md`, commit the change on this branch, and verify what can actually be verified. Do not mark a task complete merely because files were written.
+
+## Tax harvesting phase (added 15 December 2026)
+
+- [x] Create a dedicated Tax Harvesting tab on a feature branch from current main.
+- [x] Expose FIFO sale-to-lot allocation, acquisition dates, cost basis and proceeds.
+- [x] Calculate FY 2026–27 eligible listed-equity STCG/LTCG, current-year loss set-off and estimated base tax.
+- [x] Allow signed manual STCG/LTCG entries from other brokers/accounts; persist in browser and backups.
+- [x] Show potential unrealised FIFO loss lots from current Zerodha holding prices.
+- [x] Pass CI (lint, 194 unit tests across 33 files, production build; run `49526135176`).
+- [ ] Perform manual Preview UI QA and validate against consolidated owner tax statements.
+- [ ] Add brought-forward STCL/LTCL with origin FY, expiry and timely-return eligibility.
+- [ ] Include brokerage, STT and all relevant charges in harvested-loss estimates.
+- [ ] Optimize combined lot quantities and provide a tax worksheet export.
+- [ ] Review anti-avoidance and corporate-action conditions before any repurchase simulation.
+- [ ] Validate the feature against consolidated tax statements and owner data before production merge.
 
 ## Rules of execution
 

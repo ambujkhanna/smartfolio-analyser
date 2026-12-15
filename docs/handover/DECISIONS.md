@@ -1,11 +1,12 @@
 # Decisions (settled — do not re-discuss unless the owner asks)
 
-Each row: what was decided, why, and when. Newest context: 11–12 Nov 2026.
+Each row: what was decided, why, and when. Newest context: 15 Dec 2026.
 
 ## Product and accounting
 
 | # | Decision | Why | When |
 |---|---|---|---|
+| P18 | Tax harvesting is taxpayer-wide: Zerodha FIFO history plus signed manual STCG/LTCG entries from other brokers/accounts; no order execution. Estimates are clearly marked partial and do not replace a tax computation. | LTCG exemption and loss set-off are annual taxpayer-level, not broker-level. | 15 Dec 2026 |
 | P1 | **Accuracy before completeness.** Never invent or guess a price, cost or quantity. Unknown values show "—" / "Unavailable" with a reason. | The original app used fake sample prices (₹100 fallback) and produced convincing wrong numbers. | Oct 2026 (ChatGPT era), reconfirmed |
 | P2 | **FIFO** cost allocation (first bought, first sold). Not tax advice. | Standard, explainable, matches Indian capital-gains practice. | Oct 2026 |
 | P3 | Show **both** Zerodha's average cost (labelled "Zerodha avg cost") and Smartfolio's **real average cost** from history. Zerodha's figure is never used for realized P&L. | Zerodha resets average cost after sell + re-buy; owner wants the real picture. | Oct–Nov 2026 |

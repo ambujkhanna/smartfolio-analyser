@@ -1374,6 +1374,14 @@ At the start of each new implementation session:
 
 ## 21. Change log
 
+  15 December 2026                  Tax harvesting feature branch:
+                                      taxpayer-level STCG/LTCG estimate,
+                                      external broker manual entries,
+                                      FIFO sale-lot classification,
+                                      unrealised loss candidates and
+                                      tax rules/limitations documentation.
+
+
   -----------------------------------------------------------------------
   Date                                Change
   ----------------------------------- -----------------------------------
