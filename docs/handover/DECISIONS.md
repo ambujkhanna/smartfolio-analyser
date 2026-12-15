@@ -1,6 +1,6 @@
 # Decisions (settled — do not re-discuss unless the owner asks)
 
-Each row: what was decided, why, and when. Newest context: 11–12 Nov 2026.
+Each row: what was decided, why, and when. Newest context: 15 Dec 2026.
 
 ## Product and accounting
 
