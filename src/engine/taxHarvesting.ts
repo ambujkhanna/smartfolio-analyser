@@ -139,6 +139,7 @@ export function calculateTaxHarvesting(
     "The ₹1,25,000 LTCG threshold is applied once to the combined taxpayer-level eligible LTCG for this financial year.",
     "Estimate excludes surcharge, cess, other income, rebate interactions and tax on non-equity assets.",
     "Incomplete acquisition history, unknown cost basis and unsupported instrument types are excluded from the classified Zerodha totals.",
+    "Brought-forward STCL/LTCL from earlier financial years are not yet included in this release.",
   ];
   if (transactions.length === 0) assumptions.push("No Zerodha transaction history is loaded.");
   return {
