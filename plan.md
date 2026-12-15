@@ -14,7 +14,8 @@ This is an executable task plan. Complete one task at a time. After each task, u
 - [x] Calculate FY 2026–27 eligible listed-equity STCG/LTCG, current-year loss set-off and estimated base tax.
 - [x] Allow signed manual STCG/LTCG entries from other brokers/accounts; persist in browser and backups.
 - [x] Show potential unrealised FIFO loss lots from current Zerodha holding prices.
-- [ ] Pass CI (lint, unit tests, production build) and perform UI QA.
+- [x] Pass CI (lint, 194 unit tests across 33 files, production build; run `49526135176`).
+- [ ] Perform manual Preview UI QA and validate against consolidated owner tax statements.
 - [ ] Add brought-forward STCL/LTCL with origin FY, expiry and timely-return eligibility.
 - [ ] Include brokerage, STT and all relevant charges in harvested-loss estimates.
 - [ ] Optimize combined lot quantities and provide a tax worksheet export.
