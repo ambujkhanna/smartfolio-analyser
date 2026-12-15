@@ -40,7 +40,7 @@ export default function TaxHarvestingPanel({ ledger, transactions, entries, hold
   const numericAmount = Number(amount);
   const lossCandidates = useMemo(() => {
     if (!ledger) return [];
-    const dateById = new Map(transactions.map((transaction) => [transaction.transactionId, transaction.occurredAt.slice(0, 10)]));
+    const dateById = new Map(transactions.filter((transaction) => transaction.kind === "buy").map((transaction) => [transaction.transactionId, transaction.occurredAt.slice(0, 10)]));
     return ledger.instruments.flatMap((instrument) => {
       const price = holdingPrices[instrument.instrumentId];
       if (!(price > 0)) return [];
