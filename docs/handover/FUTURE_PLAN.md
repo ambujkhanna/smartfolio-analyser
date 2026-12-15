@@ -52,7 +52,7 @@ Platform label per trade, combined + per-platform views, Coin MFs, INDmoney stoc
 - ⬜ Review sell-and-repurchase legal guardrails before adding simulations.
 - ⬜ Run CI and owner-data QA; no production merge until owner reviews the PR.
 
-## Phase 7 — Sharing (future, deferred) ⬜
+## Phase 8 — Sharing (future, deferred) ⬜
 Friends/closed group: per-user sign-in and data, cloud DB, Kite terms check, hosting cost.
 
 ## Suggested next session
