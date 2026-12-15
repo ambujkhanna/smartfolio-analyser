@@ -10,7 +10,8 @@
 - [x] FY 2026–27 listed-equity STCG/LTCG estimate (20% / 12.5%, ₹1.25L annual LTCG threshold) and current-year loss set-off model.
 - [x] Manual signed STCG/LTCG entries for other brokers/accounts, persisted in IndexedDB and included in backup/restore.
 - [x] Unrealised FIFO loss candidates from remaining lots and latest Zerodha holding prices; provisional planning date 26 Mar 2027.
-- [ ] CI validation, UI QA and backup/restore round-trip validation still required.
+- [x] CI passed on code commit `80bdd60` (run `49526135176`): ESLint, 194 unit tests across 33 files, production build, and external-tax backup/restore round-trip test.
+- [ ] Manual Preview UI QA and validation against the owner's consolidated tax statements still required.
 - [ ] Carry-forward losses, charge-aware net loss, combined lot quantity optimizer, export and reviewed repurchase scenarios are not yet implemented.
 - [ ] Current estimates assume STT eligibility for classified listed-equity trades; confirm source statements and actual tax treatment.
 
