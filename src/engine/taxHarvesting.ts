@@ -40,6 +40,7 @@ export interface TaxHarvestingSummary {
   remainingStcg: number;
   remainingLtcg: number;
   taxableLtcg: number;
+  unusedLtcgExemption: number;
   remainingStcgLossTarget: number;
   remainingLtcgLossTarget: number;
   estimatedStcgTax: number;
@@ -175,6 +176,7 @@ export function calculateTaxHarvesting(
     remainingStcg,
     remainingLtcg,
     taxableLtcg,
+    unusedLtcgExemption: Math.max(0, rules.listedEquityLtcgExemption - remainingLtcg),
     remainingStcgLossTarget,
     remainingLtcgLossTarget,
     estimatedStcgTax,
