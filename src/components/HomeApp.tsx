@@ -252,7 +252,7 @@ export default function HomeApp() {
   }
 
   async function deleteSaved() {
-    if (!window.confirm("Delete all trades saved in this browser? Download a backup first if you may need them. This cannot be undone.")) return;
+    if (!window.confirm("Delete all portfolio and tax data saved in this browser? Download a backup first if you may need them. This cannot be undone.")) return;
     try {
       await clearHistory();
     } catch {
@@ -753,14 +753,14 @@ export default function HomeApp() {
               ? "Loading…"
               : storeStatus === "unavailable"
                 ? "This browser can't save data (private window or storage blocked). Upload your tradebook each visit, or use a normal window."
-                : saved.transactions.length === 0
-                  ? "Nothing saved yet. Upload your tradebook files once; they are kept only on this computer."
-                  : `${saved.transactions.length} trades${range ? ` · ${range.from} to ${range.to}` : ""}${fromZerodha ? ` · ${fromZerodha} added automatically from Zerodha` : ""}${saved.lastZerodhaSyncAt ? ` · last Zerodha check ${new Date(saved.lastZerodhaSyncAt).toLocaleString()}` : ""}`}
+                : (saved.transactions.length === 0 && saved.taxEntries.length === 0)
+                  ? "Nothing saved yet. Upload your tradebook files or enter external tax gains; they are kept only on this computer."
+                  : `${saved.transactions.length} trades${range ? ` · ${range.from} to ${range.to}` : ""}${saved.taxEntries.length ? ` · ${saved.taxEntries.length} external tax entries` : ""}${fromZerodha ? ` · ${fromZerodha} added automatically from Zerodha` : ""}${saved.lastZerodhaSyncAt ? ` · last Zerodha check ${new Date(saved.lastZerodhaSyncAt).toLocaleString()}` : ""}`}
           </span>
           {storeMessage ? <small role="status">{storeMessage}</small> : null}
         </div>
         <div className="saved-history-actions">
-          <button type="button" className="secondary-action-button" onClick={() => void downloadBackup()} disabled={saved.transactions.length === 0}>
+          <button type="button" className="secondary-action-button" onClick={() => void downloadBackup()} disabled={saved.transactions.length === 0 && saved.taxEntries.length === 0}>
             Download backup
           </button>
           <label className="secondary-action-button" htmlFor="restore-backup">
