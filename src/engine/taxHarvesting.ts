@@ -85,6 +85,10 @@ function classifySales(
   let unknown = 0;
   for (const sale of sales) {
     if (!isInFinancialYear(sale.soldAt, rules)) continue;
+    if (!sale.orderReliable) {
+      unknown += sale.allocations.length || 1;
+      continue;
+    }
     // Only Indian listed-equity ISINs are assigned the special-rate categories here.
     // Mutual funds, unlisted securities and other assets need their own rule set.
     if (!/(?:^|:)INE[A-Z0-9]{9}$/.test(sale.instrumentId)) {
