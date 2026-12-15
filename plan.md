@@ -1,8 +1,8 @@
 # Smartfolio Analyser — Implementation Plan
 
-**Last updated:** 29 October 2026  
+**Last updated:** 15 December 2026  
 **Repository:** https://github.com/ambujkhanna/smartfolio-analyser  
-**Implementation branch:** `feat/reliable-pnl-foundation`  
+**Source-of-truth branch:** `main` · **Active feature branch:** `feature/tax-harvesting`  
 **Documentation PR:** https://github.com/ambujkhanna/smartfolio-analyser/pull/1
 
 This is an executable task plan. Complete one task at a time. After each task, update `progress.md`, commit the change on this branch, and verify what can actually be verified. Do not mark a task complete merely because files were written.
