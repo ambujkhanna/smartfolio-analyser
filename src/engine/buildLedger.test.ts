@@ -184,4 +184,12 @@ describe("buildLedger", () => {
     expect(sales[0]?.allocations.reduce((sum, item) => sum + item.netProceeds, 0)).toBeCloseTo(447);
   });
 
+  it("does not infer tax acquisition date from an opening balance", () => {
+    const result = buildLedger([
+      trade({ transactionId: "opening", kind: "opening-balance", occurredAt: "2026-01-01", quantity: 5, unitPrice: 100 }),
+      trade({ transactionId: "sell-opening", kind: "sell", quantity: 1, unitPrice: 120, occurredAt: "2026-12-01T10:00:00.000Z", source: { fileName: "trades.csv", rowNumber: 3 } }),
+    ]);
+    expect(instrument(result)?.realizedSales[0]?.allocations[0]?.acquiredAt).toBeNull();
+  });
+
 });
