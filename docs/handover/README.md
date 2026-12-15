@@ -1,6 +1,6 @@
 # Handover — start here
 
-**Last updated:** 12 Nov 2026 · **Owner:** the repository owner (single developer, personal use)
+**Last updated:** 15 Dec 2026 · **Owner:** the repository owner (single developer, personal use)
 
 This folder lets any assistant (ChatGPT, Claude, Copilot, …) or a future you continue the
 project **without re-discussing settled points**. Read in this order:
@@ -17,7 +17,8 @@ project **without re-discussing settled points**. Read in this order:
 Older context: [../PROJECT_LOG.md](../PROJECT_LOG.md) (29 Oct 2026 specification, ChatGPT era),
 [../../plan.md](../../plan.md) (task plan), [../../progress.md](../../progress.md) (verified status),
 [../PRODUCTION_SETUP.md](../PRODUCTION_SETUP.md), [../ZERODHA_CONNECT.md](../ZERODHA_CONNECT.md),
-[../ACCOUNTING_RULES.md](../ACCOUNTING_RULES.md), [../MARKET_DATA_PROVIDER_REVIEW.md](../MARKET_DATA_PROVIDER_REVIEW.md).
+[../ACCOUNTING_RULES.md](../ACCOUNTING_RULES.md),
+[../TAX_HARVESTING_RULES.md](../TAX_HARVESTING_RULES.md), [../MARKET_DATA_PROVIDER_REVIEW.md](../MARKET_DATA_PROVIDER_REVIEW.md).
 
 ## The project in five lines
 
@@ -29,6 +30,7 @@ Older context: [../PROJECT_LOG.md](../PROJECT_LOG.md) (29 Oct 2026 specification
    from Zerodha tradebook files uploaded once; prices from Zerodha / Upstox / AMFI.
 4. **Data kept:** only in the owner's browser (IndexedDB) with a backup file. No database.
 5. **Rule above all:** never invent a price or cost. Unknown stays "—", with the reason.
+6. Tax harvesting is being developed on `feature/tax-harvesting`; main/Production remains unchanged until the owner approves the PR.
 
 ## Rules for anyone continuing
 
