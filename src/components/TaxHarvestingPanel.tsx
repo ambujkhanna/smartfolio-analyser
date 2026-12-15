@@ -121,6 +121,7 @@ export default function TaxHarvestingPanel({ ledger, transactions, entries, hold
         <div><span>Net STCG before set-off</span><strong>{money(summary.stcgBeforeSetoff)}</strong><small>Zerodha + external</small></div>
         <div><span>Net LTCG before set-off</span><strong>{money(summary.ltcgBeforeSetoff)}</strong><small>Annual exemption applied below</small></div>
         <div><span>Taxable LTCG after set-off</span><strong>{money(summary.taxableLtcg)}</strong><small>₹1,25,000 annual threshold</small></div>
+        <div><span>Unused LTCG threshold</span><strong>{money(summary.unusedLtcgExemption)}</strong><small>Potential headroom for eligible gains</small></div>
         <div><span>Estimated base capital-gains tax</span><strong>{money(summary.estimatedBaseTax)}</strong><small>Before cess and surcharge</small></div>
       </div>
 
