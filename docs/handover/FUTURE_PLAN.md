@@ -40,6 +40,18 @@ detailed trade-history view, refresh README/progress docs.
 ## Phase 6b — Multiple platforms ⬜ (owner will return to it — OPEN_QUESTIONS Q12)
 Platform label per trade, combined + per-platform views, Coin MFs, INDmoney stocks, CAS for all MFs.
 
+## Phase 7 — Tax harvesting (active, 15 Dec 2026) 🟡
+
+- ✅ Tax Harvesting tab and taxpayer-level estimate for FY 2026–27.
+- ✅ Zerodha FIFO realized sale lots exposed and classified by acquisition date.
+- ✅ Manual external STCG/LTCG gains and losses saved locally and included in backups.
+- ✅ Unrealised-loss lot candidates shown when current Zerodha holding prices are available.
+- ⬜ Add eligible brought-forward STCL/LTCL with origin FY, expiry and timely-return checks.
+- ⬜ Account for charges, STT, intraday and all missing-history/corporate-action edge cases.
+- ⬜ Build a combined lot/quantity optimizer and exportable tax worksheet.
+- ⬜ Review sell-and-repurchase legal guardrails before adding simulations.
+- ⬜ Run CI and owner-data QA; no production merge until owner reviews the PR.
+
 ## Phase 7 — Sharing (future, deferred) ⬜
 Friends/closed group: per-user sign-in and data, cloud DB, Kite terms check, hosting cost.
 
