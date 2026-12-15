@@ -712,6 +712,7 @@ export default function HomeApp() {
           transactions={saved.transactions}
           entries={saved.taxEntries}
           holdingPrices={Object.fromEntries((holdingQuantities ?? []).flatMap((holding) => holding.lastPrice && holding.lastPrice > 0 ? [[holding.isin, holding.lastPrice]] : []))}
+          labelOf={labelOf}
           onAdd={(entry) => void addTaxEntry(entry)}
           onRemove={(id) => void removeTaxEntry(id)}
         />
