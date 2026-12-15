@@ -24,6 +24,8 @@ describe("calculateTaxHarvesting", () => {
   it("uses STCL against STCG first and then LTCG", () => {
     const result = calculateTaxHarvesting(emptyLedger, [], [entry("stcg", 85000), entry("ltcg", 165000), entry("stcg", -85000), entry("ltcg", -30000)], "2026-27");
     expect(result.remainingStcg).toBe(0);
+    expect(result.stclUsedAgainstStcg).toBe(85000);
+    expect(result.ltclUsedAgainstLtcg).toBe(30000);
     expect(result.remainingLtcg).toBe(135000);
     expect(result.taxableLtcg).toBe(10000);
     expect(result.estimatedBaseTax).toBe(1250);
@@ -57,6 +59,13 @@ describe("calculateTaxHarvesting", () => {
     const result = calculateTaxHarvesting(ledger, [{ transactionId: "sale-1", kind: "sell", instrumentId: "NSE:INE002A01018", occurredAt: "2026-12-01", currency: "INR", quantity: 2, unitPrice: 150, source: { fileName: "x", rowNumber: 1 } }], [], "2026-27");
     expect(result.zerodhaLtcg).toBe(50);
     expect(result.zerodhaStcg).toBe(30);
+  });
+
+  it("allows an unused short-term loss to offset long-term gains", () => {
+    const result = calculateTaxHarvesting(emptyLedger, [], [entry("stcg", -50000), entry("ltcg", 100000)], "2026-27");
+    expect(result.stclUsedAgainstLtcg).toBe(50000);
+    expect(result.remainingLtcg).toBe(50000);
+    expect(result.taxableLtcg).toBe(0);
   });
 
 });
