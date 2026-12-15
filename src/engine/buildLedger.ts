@@ -30,6 +30,8 @@ export interface RealizedSale {
   netProceeds: number;
   costBasis: number | null;
   gain: number | null;
+  /** False when same-day date-only rows make FIFO ordering ambiguous. */
+  orderReliable: boolean;
   allocations: RealizedSaleAllocation[];
 }
 
@@ -404,7 +406,7 @@ export function buildLedger(input: unknown[]): LedgerResult {
         const netProceedsForLot = netProceeds * (consumedQuantity / quantity);
         const rootLotId = lot.openedByTransactionId.split(">").at(-1)!;
         const rootTransaction = transactionById.get(rootLotId);
-        const acquiredAt = rootTransaction?.occurredAt.slice(0, 10) ?? null;
+        const acquiredAt = rootTransaction && rootTransaction.kind !== "opening-balance" ? rootTransaction.occurredAt.slice(0, 10) : null;
         let consumedCost: number | null = null;
         if (lot.remainingCostTotal === null) {
           allocatedCostKnown = false;
@@ -439,6 +441,7 @@ export function buildLedger(input: unknown[]): LedgerResult {
         netProceeds,
         costBasis: allocatedCostKnown ? allocatedCost : null,
         gain: saleResult,
+        orderReliable: !ambiguousKeys.has(`${instrumentId}|${transaction.occurredAt.slice(0, 10)}`),
         allocations,
       });
       if (allocatedCostKnown) {
