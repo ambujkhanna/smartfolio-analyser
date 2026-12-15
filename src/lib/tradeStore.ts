@@ -1,5 +1,6 @@
 import { validateTransaction, type CanonicalTransaction } from "../domain/transaction";
 import type { PnlStatement } from "../importers/zerodhaPnl";
+import type { ExternalTaxEntry } from "../domain/tax";
 import { DEFAULT_ALERT_SETTINGS, type AlertRule, type AlertSettings, type RecoverySnapshot } from "../engine/alerts";
 
 /**
@@ -26,6 +27,8 @@ export interface SavedHistory {
   seenAlerts: string[];
   /** Daily "still to recover" per stock, for progress alerts (derived; not a user change). */
   snapshots: RecoverySnapshot[];
+  /** Manually entered taxpayer-level STCG/LTCG from brokers outside Zerodha. */
+  taxEntries: ExternalTaxEntry[];
 }
 
 export const EMPTY_HISTORY: SavedHistory = {
@@ -40,11 +43,12 @@ export const EMPTY_HISTORY: SavedHistory = {
   alertSettings: DEFAULT_ALERT_SETTINGS,
   seenAlerts: [],
   snapshots: [],
+  taxEntries: [],
 };
 
 /** True when there are saved changes that are not in a downloaded backup yet. */
 export function needsBackup(history: SavedHistory): boolean {
-  if (history.transactions.length === 0 && history.dismissed.length === 0) return false;
+  if (history.transactions.length === 0 && history.dismissed.length === 0 && history.taxEntries.length === 0) return false;
   if (!history.lastBackupAt) return true;
   return Boolean(history.updatedAt && history.updatedAt > history.lastBackupAt);
 }
@@ -103,6 +107,7 @@ export function toBackup(history: SavedHistory, now = new Date()): string {
       alertRules: history.alertRules,
       alertSettings: history.alertSettings,
       transactions: history.transactions,
+      taxEntries: history.taxEntries,
     },
     null,
     1,
@@ -120,6 +125,7 @@ export function fromBackup(
   statements: PnlStatement[];
   alertRules: AlertRule[];
   alertSettings: AlertSettings | null;
+  taxEntries: ExternalTaxEntry[];
 } | string {
   let data: unknown;
   try {
@@ -153,6 +159,16 @@ export function fromBackup(
     alertRules: Array.isArray(record.alertRules) ? (record.alertRules as AlertRule[]) : [],
     alertSettings:
       record.alertSettings && typeof (record.alertSettings as AlertSettings).concentrationPercent === "number" ? (record.alertSettings as AlertSettings) : null,
+    taxEntries: Array.isArray(record.taxEntries)
+      ? record.taxEntries.filter((item): item is ExternalTaxEntry => {
+          if (!item || typeof item !== "object") return false;
+          const entry = item as Record<string, unknown>;
+          return typeof entry.id === "string" && typeof entry.financialYear === "string" &&
+            (entry.category === "stcg" || entry.category === "ltcg") &&
+            typeof entry.amount === "number" && Number.isFinite(entry.amount) &&
+            typeof entry.source === "string" && typeof entry.enteredAt === "string";
+        })
+      : [],
   };
 }
 
@@ -200,6 +216,7 @@ export async function loadHistory(): Promise<SavedHistory> {
       alertSettings: saved.alertSettings && typeof saved.alertSettings.concentrationPercent === "number" ? saved.alertSettings : DEFAULT_ALERT_SETTINGS,
       seenAlerts: Array.isArray(saved.seenAlerts) ? saved.seenAlerts.filter((item): item is string => typeof item === "string") : [],
       snapshots: Array.isArray(saved.snapshots) ? saved.snapshots : [],
+      taxEntries: Array.isArray(saved.taxEntries) ? saved.taxEntries.filter((item): item is ExternalTaxEntry => Boolean(item && typeof item.id === "string" && typeof item.financialYear === "string" && (item.category === "stcg" || item.category === "ltcg") && typeof item.amount === "number" && Number.isFinite(item.amount) && typeof item.source === "string" && typeof item.enteredAt === "string")) : [],
     };
   } finally {
     db.close();
