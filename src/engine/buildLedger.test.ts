@@ -171,4 +171,17 @@ describe("buildLedger", () => {
     expect(result.warnings.some((issue) => issue.code === "AMBIGUOUS_ORDER")).toBe(true);
     expect(instrument(result)?.realizedPnl).toBeNull();
   });
+  it("exposes each FIFO sale lot, acquisition date and allocated proceeds", () => {
+    const result = buildLedger([
+      trade({ transactionId: "buy-a", quantity: 2, unitPrice: 100, occurredAt: "2025-01-01T10:00:00.000Z" }),
+      trade({ transactionId: "buy-b", quantity: 2, unitPrice: 120, occurredAt: "2026-06-01T10:00:00.000Z", source: { fileName: "trades.csv", rowNumber: 3 } }),
+      trade({ transactionId: "sell-a", kind: "sell", quantity: 3, unitPrice: 150, charges: 3, occurredAt: "2026-12-01T10:00:00.000Z", source: { fileName: "trades.csv", rowNumber: 4 } }),
+    ]);
+    const sales = instrument(result)?.realizedSales ?? [];
+    expect(sales).toHaveLength(1);
+    expect(sales[0]?.allocations.map((item) => item.lotTransactionId)).toEqual(["buy-a", "buy-b"]);
+    expect(sales[0]?.allocations.map((item) => item.acquiredAt)).toEqual(["2025-01-01", "2026-06-01"]);
+    expect(sales[0]?.allocations.reduce((sum, item) => sum + item.netProceeds, 0)).toBeCloseTo(447);
+  });
+
 });
