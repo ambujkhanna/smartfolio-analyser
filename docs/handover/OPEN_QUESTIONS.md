@@ -2,6 +2,7 @@
 
 Not decided yet. Each has a suggested answer; the owner decides.
 
+| Q17 | Which brought-forward STCL/LTCL amounts are eligible for FY 2026–27, and were the original loss returns filed by the due date? | Required to compute the true remaining loss pool; old-law losses transition under section 536 of the Income Tax Act, 2025. | Owner to enter amounts with originating FY and confirm return-filing eligibility; implement expiry checks before using them. |
 | # | Question | Context | Suggested answer |
 |---|---|---|---|
 | Q1 | Retire `feat/reliable-pnl-foundation`, or merge `main` back into it? | `main` (= `claude/phase0-stabilise`) is ahead and is what Production runs. The old Preview alias and its Zerodha redirect are no longer used. | Retire it (keep the branch, stop using it); continue on `claude/*` branches → `main`. |
