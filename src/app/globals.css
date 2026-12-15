@@ -771,3 +771,35 @@ h3 {
 .recovery-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; padding-top: 16px; }
 .recovery-head h2 { margin: 0; font-size: 18px; }
 .recovery-head span { color: var(--muted); font-size: 13px; }
+
+/* Tax harvesting */
+.tax-panel { padding: 18px; }
+.tax-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.tax-head h2 { margin: 0 0 6px; font-size: 22px; }
+.tax-head .eyebrow { margin: 0 0 6px; }
+.tax-fy, .tax-entry-form label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.tax-fy select, .tax-entry-form input, .tax-entry-form select { min-width: 150px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 13px; }
+.tax-deadline { display: grid; gap: 4px; margin: 16px 0; padding: 12px 14px; border: 1px solid #f0dfbd; border-radius: 10px; background: #fffaf1; color: #765d38; font-size: 13px; }
+.tax-deadline span { line-height: 1.5; }
+.tax-metrics, .tax-targets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0 20px; }
+.tax-metrics > div, .tax-targets > div { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.tax-metrics span, .tax-targets span { display: block; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.tax-metrics strong, .tax-targets strong { display: block; margin: 7px 0 4px; font-family: "Manrope", sans-serif; font-size: clamp(15px, 2vw, 21px); overflow-wrap: anywhere; }
+.tax-metrics small, .tax-targets small { display: block; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.tax-panel h3 { margin: 18px 0 8px; font-size: 15px; }
+.tax-breakdown { margin: 12px 0 20px; }
+.tax-breakdown .mini-table { font-size: 12px; }
+.tax-breakdown .mini-table th:not(:first-child), .tax-breakdown .mini-table td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.tax-entry-section { padding-top: 14px; border-top: 1px solid var(--line); }
+.tax-entry-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; margin: 14px 0; }
+.tax-entry-form .tax-entry-note { grid-column: span 2; }
+.tax-entry-form button { justify-self: start; }
+.tax-entry-list { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 7px; }
+.tax-entry-list li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 13px; }
+.tax-entry-list small { display: block; color: var(--muted); }
+.tax-caveats { margin-top: 18px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 10px; background: #f9fbf9; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.tax-caveats strong { color: var(--ink); }
+.tax-caveats ul { margin: 7px 0; padding-left: 18px; }
+.tax-caveats p { margin: 8px 0 0; }
+@media (max-width: 760px) { .tax-metrics, .tax-targets { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tax-entry-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .tax-metrics, .tax-targets, .tax-entry-form { grid-template-columns: 1fr; } .tax-entry-form .tax-entry-note { grid-column: auto; } }
