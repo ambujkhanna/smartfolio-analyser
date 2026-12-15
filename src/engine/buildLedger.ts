@@ -13,6 +13,26 @@ export interface LotSnapshot {
   remainingCostTotal: number | null;
 }
 
+export interface RealizedSaleAllocation {
+  lotTransactionId: string;
+  acquiredAt: string | null;
+  quantity: number;
+  costBasis: number | null;
+  netProceeds: number;
+  gain: number | null;
+}
+
+export interface RealizedSale {
+  transactionId: string;
+  instrumentId: string;
+  soldAt: string;
+  quantity: number;
+  netProceeds: number;
+  costBasis: number | null;
+  gain: number | null;
+  allocations: RealizedSaleAllocation[];
+}
+
 export interface InstrumentLedger {
   instrumentId: string;
   openQuantity: number;
@@ -37,6 +57,7 @@ export interface InstrumentLedger {
   /** Cost passed on to resulting companies in a demerger. */
   costTransferredOut: number;
   lots: LotSnapshot[];
+  realizedSales: RealizedSale[];
 }
 
 /** Money still in a stock: buys + opening cost + fees + cost received − sale proceeds − dividends − cost passed on. */
@@ -81,6 +102,7 @@ interface MutableLot {
 interface MutableInstrumentLedger {
   instrumentId: string;
   lots: MutableLot[];
+  realizedSales: RealizedSale[];
   realizedPnlKnownSubtotal: number;
   realizedPnlComplete: boolean;
   realizedGains: number;
@@ -194,6 +216,7 @@ export function buildLedger(input: unknown[]): LedgerResult {
     .filter((transaction) => !duplicateIds.has(transaction.transactionId) && !mergedDuplicates.has(transaction))
     .sort(stableTransactionSort);
 
+  const transactionById = new Map(transactions.map((transaction) => [transaction.transactionId, transaction]));
   const byInstrument = new Map<string, MutableInstrumentLedger>();
   const getLedger = (instrumentId: string): MutableInstrumentLedger => {
     let ledger = byInstrument.get(instrumentId);
@@ -201,6 +224,7 @@ export function buildLedger(input: unknown[]): LedgerResult {
       ledger = {
         instrumentId,
         lots: [],
+        realizedSales: [],
         realizedPnlKnownSubtotal: 0,
         realizedPnlComplete: true,
         realizedGains: 0,
@@ -371,19 +395,33 @@ export function buildLedger(input: unknown[]): LedgerResult {
       let remainingToSell = quantity;
       let allocatedCost = 0;
       let allocatedCostKnown = true;
+      const allocations: RealizedSaleAllocation[] = [];
       for (const lot of ledger.lots) {
         if (remainingToSell <= 1e-9) break;
         if (lot.remainingQuantity <= 1e-9) continue;
 
         const consumedQuantity = Math.min(lot.remainingQuantity, remainingToSell);
+        const netProceedsForLot = netProceeds * (consumedQuantity / quantity);
+        const rootLotId = lot.openedByTransactionId.split(">").at(-1)!;
+        const rootTransaction = transactionById.get(rootLotId);
+        const acquiredAt = rootTransaction?.occurredAt.slice(0, 10) ?? null;
+        let consumedCost: number | null = null;
         if (lot.remainingCostTotal === null) {
           allocatedCostKnown = false;
         } else {
           const fraction = consumedQuantity / lot.remainingQuantity;
-          const consumedCost = lot.remainingCostTotal * fraction;
+          consumedCost = lot.remainingCostTotal * fraction;
           allocatedCost += consumedCost;
           lot.remainingCostTotal -= consumedCost;
         }
+        allocations.push({
+          lotTransactionId: rootLotId,
+          acquiredAt,
+          quantity: consumedQuantity,
+          costBasis: consumedCost,
+          netProceeds: netProceedsForLot,
+          gain: consumedCost === null ? null : netProceedsForLot - consumedCost,
+        });
 
         lot.remainingQuantity -= consumedQuantity;
         remainingToSell -= consumedQuantity;
@@ -392,11 +430,21 @@ export function buildLedger(input: unknown[]): LedgerResult {
       ledger.lots = ledger.lots.filter((lot) => lot.remainingQuantity > 1e-9);
       ledger.netSaleProceeds += netProceeds;
       cashFlows.netSaleProceeds += netProceeds;
+      const saleResult = allocatedCostKnown ? netProceeds - allocatedCost : null;
+      ledger.realizedSales.push({
+        transactionId: transaction.transactionId,
+        instrumentId: instrumentId as string,
+        soldAt: transaction.occurredAt.slice(0, 10),
+        quantity,
+        netProceeds,
+        costBasis: allocatedCostKnown ? allocatedCost : null,
+        gain: saleResult,
+        allocations,
+      });
       if (allocatedCostKnown) {
-        const saleResult = netProceeds - allocatedCost;
-        ledger.realizedPnlKnownSubtotal += saleResult;
-        if (saleResult >= 0) ledger.realizedGains += saleResult;
-        else ledger.realizedLosses -= saleResult;
+        ledger.realizedPnlKnownSubtotal += saleResult!;
+        if (saleResult! >= 0) ledger.realizedGains += saleResult!;
+        else ledger.realizedLosses -= saleResult!;
       } else {
         ledger.realizedPnlComplete = false;
         warnings.push({
@@ -517,6 +565,7 @@ export function buildLedger(input: unknown[]): LedgerResult {
         knownOpeningBasis: ledger.knownOpeningBasis,
         hasUnknownOpeningBasis: ledger.hasUnknownOpeningBasis,
         lots: ledger.lots.map((lot) => ({ ...lot })),
+        realizedSales: ledger.realizedSales.map((sale) => ({ ...sale, allocations: sale.allocations.map((allocation) => ({ ...allocation })) })),
       };
     });
 
