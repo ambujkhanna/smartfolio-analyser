@@ -2,6 +2,7 @@
 
 Each row: what was decided, why, and when. Newest context: 11–12 Nov 2026.
 
+| P18 | Tax harvesting is taxpayer-wide: Zerodha FIFO history plus signed manual STCG/LTCG entries from other brokers/accounts; no order execution. Estimates are clearly marked partial and do not replace a tax computation. | LTCG exemption and loss set-off are annual taxpayer-level, not broker-level. | 15 Dec 2026 |
 ## Product and accounting
 
 | # | Decision | Why | When |
