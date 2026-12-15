@@ -84,4 +84,10 @@ describe("calculateTaxHarvesting", () => {
     expect(result.unknownAllocationCount).toBe(1);
   });
 
+  it("reports unused annual LTCG threshold for eligible gains below the limit", () => {
+    const result = calculateTaxHarvesting(emptyLedger, [], [entry("ltcg", 50000)], "2026-27");
+    expect(result.unusedLtcgExemption).toBe(75000);
+    expect(result.estimatedBaseTax).toBe(0);
+  });
+
 });
