@@ -50,7 +50,8 @@ Platform label per trade, combined + per-platform views, Coin MFs, INDmoney stoc
 - ⬜ Account for charges, STT, intraday and all missing-history/corporate-action edge cases.
 - ⬜ Build a combined lot/quantity optimizer and exportable tax worksheet.
 - ⬜ Review sell-and-repurchase legal guardrails before adding simulations.
-- ⬜ Run CI and owner-data QA; no production merge until owner reviews the PR.
+- ✅ CI lint, 194 tests and production build passed (run `49526135176`).
+- ⬜ Owner Preview UI QA and reconciliation against consolidated tax statements; no production merge until owner reviews the PR.
 
 ## Phase 8 — Sharing (future, deferred) ⬜
 Friends/closed group: per-user sign-in and data, cloud DB, Kite terms check, hosting cost.
