@@ -1,6 +1,6 @@
 # Progress and TODO
 
-**As of 12 Nov 2026.** Live: https://smartfolio-analyser.vercel.app (branch `main`, same code as
+**Main/Production state as of 21 Nov 2026; active tax harvesting feature status as of 15 Dec 2026.** Live: https://smartfolio-analyser.vercel.app (branch `main`, same code as
 `claude/phase0-stabilise`). Check the deployed commit at `/api/version` or the page footer.
 
 ## Tax harvesting — in progress on `feature/tax-harvesting` (15 Dec 2026)
