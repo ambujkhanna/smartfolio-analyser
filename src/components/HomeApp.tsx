@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } f
 import { buildLedger, netInvestedFor, type LedgerResult } from "../engine/buildLedger";
 import type { KiteHolding } from "../engine/reconcileHoldings";
 import type { CanonicalTransaction } from "../domain/transaction";
+import type { ExternalTaxEntry } from "../domain/tax";
 import { KITE_TRADES_SOURCE, kiteTradesToTransactions } from "../importers/kiteTrades";
 import {
   EMPTY_HISTORY,
@@ -32,12 +33,13 @@ import { readXlsx } from "../importers/xlsx";
 import { analyseCorporateActions, type HoldingQuantity } from "../engine/corporateActions";
 import PortfolioHome from "./PortfolioHome";
 import ZerodhaPanel from "./ZerodhaPanel";
+import TaxHarvestingPanel from "./TaxHarvestingPanel";
 
 /**
  * Page shell: portfolio first (auto-loaded from the connected broker), trade
  * history as a one-time add-on, raw broker data tucked away under "Advanced".
  */
-const TABS = ["portfolio", "alerts", "recovery", "checks", "data"] as const;
+const TABS = ["portfolio", "alerts", "recovery", "tax", "checks", "data"] as const;
 type Tab = (typeof TABS)[number];
 const TAB_KEY = "smartfolio-tab";
 const ANCHOR_TAB: Record<string, Tab> = {
@@ -45,6 +47,7 @@ const ANCHOR_TAB: Record<string, Tab> = {
   verification: "checks",
   alerts: "alerts",
   recovery: "recovery",
+  tax: "tax",
   "trade-history": "data",
   portfolio: "portfolio",
 };
@@ -241,6 +244,7 @@ export default function HomeApp() {
       dismissed: [...new Set([...savedRef.current.dismissed, ...parsed.dismissed])],
       names: { ...parsed.names, ...savedRef.current.names },
       statements: mergeStatements(savedRef.current.statements, parsed.statements),
+      taxEntries: [...savedRef.current.taxEntries, ...parsed.taxEntries.filter((entry) => !savedRef.current.taxEntries.some((existing) => existing.id === entry.id))],
       alertRules: savedRef.current.alertRules.length > 0 ? savedRef.current.alertRules : parsed.alertRules,
       alertSettings: parsed.alertSettings ?? savedRef.current.alertSettings,
     });
@@ -562,6 +566,14 @@ export default function HomeApp() {
   async function addAlertRule(rule: AlertRule) {
     await persist({ ...savedRef.current, alertRules: [...savedRef.current.alertRules, rule], updatedAt: new Date().toISOString() });
   }
+  async function addTaxEntry(entry: ExternalTaxEntry) {
+    await persist({ ...savedRef.current, taxEntries: [...savedRef.current.taxEntries, entry], updatedAt: new Date().toISOString() });
+    setStoreMessage("External capital-gain entry saved in this browser and included in backups.");
+  }
+  async function removeTaxEntry(id: string) {
+    await persist({ ...savedRef.current, taxEntries: savedRef.current.taxEntries.filter((entry) => entry.id !== id), updatedAt: new Date().toISOString() });
+    setStoreMessage("External capital-gain entry removed.");
+  }
   async function removeAlertRule(id: string) {
     await persist({ ...savedRef.current, alertRules: savedRef.current.alertRules.filter((rule) => rule.id !== id), updatedAt: new Date().toISOString() });
   }
@@ -625,7 +637,7 @@ export default function HomeApp() {
       ) : null}
       <nav className="tab-bar" id="app-tabs" role="tablist" aria-label="Sections">
         {TABS.map((key) => {
-          const label = { portfolio: "Portfolio", alerts: "Alerts", recovery: "Recovery", checks: "Checks", data: "Data" }[key];
+          const label = { portfolio: "Portfolio", alerts: "Alerts", recovery: "Recovery", tax: "Tax Harvesting", checks: "Checks", data: "Data" }[key];
           const badge =
             key === "alerts"
               ? newAlertCount > 0
@@ -692,6 +704,16 @@ export default function HomeApp() {
 
       <div role="tabpanel" hidden={tab !== "recovery"} id="recovery">
         <RecoveryTracker held={heldLosers} sold={soldLosers} prices={soldPrices} loadingPrices={loadingPrices} />
+      </div>
+
+      <div role="tabpanel" hidden={tab !== "tax"} id="tax-harvesting">
+        <TaxHarvestingPanel
+          ledger={ledger}
+          transactions={saved.transactions}
+          entries={saved.taxEntries}
+          onAdd={(entry) => void addTaxEntry(entry)}
+          onRemove={(id) => void removeTaxEntry(id)}
+        />
       </div>
 
       <div role="tabpanel" hidden={tab !== "checks"}>
