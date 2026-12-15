@@ -1,6 +1,6 @@
 # Smartfolio Analyser
 
-Smartfolio Analyser is being built to help Indian investors understand portfolio performance across complete investment lifecycles—including partial sales, closed positions, and later re-entry into the same instrument. The main branch supports Zerodha trade history, FIFO portfolio lifecycle tracking, reconciliation, alerts and recovery views. The feature branch `feature/tax-harvesting` adds a taxpayer-level Tax Harvesting tab with FY 2026–27 estimates, FIFO sale-lot classification, external broker STCG/LTCG entry and unrealised-loss candidates. This feature branch is under CI and owner review; it is not merged to Production.
+Smartfolio Analyser is being built to help Indian investors understand portfolio performance across complete investment lifecycles—including partial sales, closed positions, and later re-entry into the same instrument. The main branch supports Zerodha trade history, FIFO portfolio lifecycle tracking, reconciliation, alerts and recovery views. The feature branch `feature/tax-harvesting` adds a taxpayer-level Tax Harvesting tab with FY 2026–27 estimates, FIFO sale-lot classification, external broker STCG/LTCG entry and unrealised-loss candidates. CI has passed on the feature branch; manual owner UI/data review remains. It is not merged to Production.
 
 - Repository: https://github.com/ambujkhanna/smartfolio-analyser
 - Source-of-truth branch: `main` (Production)
