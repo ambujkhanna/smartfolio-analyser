@@ -7,6 +7,10 @@
 
 > This file is updated after each implementation task. Status reflects verified repository state and checks actually run.
 
+## Latest update — 15 December 2026
+
+Work is in progress on branch `feature/tax-harvesting` (based on current `main` commit `3d3e37cf479bc088fd9623870e21b4480771f62d`). The Tax Harvesting tab now combines Zerodha FIFO sale-lot classification with manual signed STCG/LTCG entries from other brokers, persists those entries in IndexedDB and backups, estimates FY 2026–27 special-rate tax, and lists unrealised FIFO loss lots when Zerodha holding prices are available. See [docs/TAX_HARVESTING_RULES.md](docs/TAX_HARVESTING_RULES.md) and [docs/handover/PROGRESS_AND_TODO.md](docs/handover/PROGRESS_AND_TODO.md). CI/UI validation is pending; do not merge to `main` until the PR passes and the owner reviews the estimate. Carry-forward losses, transaction charges, combined quantity optimization and repurchase scenarios remain open.
+
 ## Current status
 
 **Current phase/task:** Implement automatic-first portfolio data acquisition and gap assessment, with persistent secure portfolio storage and scheduled broker sync explicitly recorded as a discussion/architecture decision to revisit before implementation. User requirement: do not require separate dividend, corporate-action, fee, or other reports when a connected broker/platform can supply the information; fetch and match available data automatically, then ask only for the specific missing source/value that cannot be obtained or reliably matched. The automatic-first acceptance criteria have been added to plan.md. The reconciliation UI and ISIN quantity aggregation are committed on `feat/reliable-pnl-foundation`; latest code CI/deployment is still pending. XLS/XLSX and PDF remain future parser tasks.  
