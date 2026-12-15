@@ -3,6 +3,17 @@
 **As of 12 Nov 2026.** Live: https://smartfolio-analyser.vercel.app (branch `main`, same code as
 `claude/phase0-stabilise`). Check the deployed commit at `/api/version` or the page footer.
 
+## Tax harvesting — in progress on `feature/tax-harvesting` (15 Dec 2026)
+
+- [x] Dedicated Tax Harvesting tab added alongside Portfolio / Alerts / Recovery / Checks / Data.
+- [x] FIFO ledger now exposes sale-to-lot allocations with acquisition dates, allocated cost and net proceeds.
+- [x] FY 2026–27 listed-equity STCG/LTCG estimate (20% / 12.5%, ₹1.25L annual LTCG threshold) and current-year loss set-off model.
+- [x] Manual signed STCG/LTCG entries for other brokers/accounts, persisted in IndexedDB and included in backup/restore.
+- [x] Unrealised FIFO loss candidates from remaining lots and latest Zerodha holding prices; provisional planning date 26 Mar 2027.
+- [ ] CI validation, UI QA and backup/restore round-trip validation still required.
+- [ ] Carry-forward losses, charge-aware net loss, combined lot quantity optimizer, export and reviewed repurchase scenarios are not yet implemented.
+- [ ] Current estimates assume STT eligibility for classified listed-equity trades; confirm source statements and actual tax treatment.
+
 ## Built and live
 
 ### Data in
