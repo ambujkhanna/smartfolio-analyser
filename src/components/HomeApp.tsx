@@ -260,7 +260,7 @@ export default function HomeApp() {
     }
     savedRef.current = EMPTY_HISTORY;
     setSaved(EMPTY_HISTORY);
-    setStoreMessage("Saved trades deleted from this browser.");
+    setStoreMessage("Saved portfolio and tax data deleted from this browser.");
   }
 
   const ledger: LedgerResult | null = useMemo(
