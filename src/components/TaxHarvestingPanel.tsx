@@ -11,6 +11,7 @@ interface Props {
   transactions: CanonicalTransaction[];
   entries: ExternalTaxEntry[];
   holdingPrices: Record<string, number>;
+  holdingQuantities: Record<string, number>;
   labelOf: (instrumentId: string) => string;
   onAdd: (entry: ExternalTaxEntry) => void;
   onRemove: (id: string) => void;
@@ -26,7 +27,7 @@ function currentFinancialYear(): string {
   return now.getMonth() < 3 ? `${year - 1}-${String(year).slice(-2)}` : `${year}-${String(year + 1).slice(-2)}`;
 }
 
-export default function TaxHarvestingPanel({ ledger, transactions, entries, holdingPrices, labelOf, onAdd, onRemove }: Props) {
+export default function TaxHarvestingPanel({ ledger, transactions, entries, holdingPrices, holdingQuantities, labelOf, onAdd, onRemove }: Props) {
   const [financialYear, setFinancialYear] = useState(currentFinancialYear());
   const [category, setCategory] = useState<"stcg" | "ltcg">("stcg");
   const [direction, setDirection] = useState<"gain" | "loss">("gain");
@@ -43,7 +44,11 @@ export default function TaxHarvestingPanel({ ledger, transactions, entries, hold
     const dateById = new Map(transactions.filter((transaction) => transaction.kind === "buy").map((transaction) => [transaction.transactionId, transaction.occurredAt.slice(0, 10)]));
     return ledger.instruments.flatMap((instrument) => {
       const price = holdingPrices[instrument.instrumentId];
-      if (!(price > 0)) return [];
+      const brokerQuantity = holdingQuantities[instrument.instrumentId];
+      const hasLedgerIssues = ledger.errors.some((issue) => issue.instrumentId === instrument.instrumentId) ||
+        ledger.warnings.some((issue) => issue.instrumentId === instrument.instrumentId);
+      if (!(price > 0) || brokerQuantity === undefined ||
+          Math.abs(brokerQuantity - instrument.openQuantity) > 1e-6 || hasLedgerIssues) return [];
       return instrument.lots.flatMap((lot) => {
         if (lot.remainingQuantity <= 0 || lot.remainingCostTotal === null) return [];
         const rootId = lot.openedByTransactionId.split(">").at(-1)!;
@@ -78,7 +83,7 @@ export default function TaxHarvestingPanel({ ledger, transactions, entries, hold
         }];
       });
     }).sort((a, b) => (a.category === b.category ? b.unrealizedLoss - a.unrealizedLoss : a.category === "STCL" ? -1 : 1));
-  }, [ledger, transactions, holdingPrices, summary.remainingStcgLossTarget, summary.remainingLtcgLossTarget]);
+  }, [ledger, transactions, holdingPrices, holdingQuantities, summary.remainingStcgLossTarget, summary.remainingLtcgLossTarget]);
   const canSave = source.trim().length > 0 && Number.isFinite(numericAmount) && numericAmount > 0;
 
   function addEntry() {
@@ -149,7 +154,7 @@ export default function TaxHarvestingPanel({ ledger, transactions, entries, hold
 
       <div className="tax-breakdown">
         <h3>Unrealised loss lots to review</h3>
-        <p className="home-note">Potential losses are estimated from the latest Zerodha holding prices and remaining FIFO lots. These are candidates to review, not automatic sell instructions.</p>
+        <p className="home-note">Potential losses are estimated from the latest Zerodha holding prices and remaining FIFO lots, and shown only when reconstructed quantity matches Zerodha with no instrument-level ledger warnings. Each row is evaluated independently; quantities are not combined or optimized, so do not add the suggested quantities together.</p>
         {lossCandidates.length > 0 ? (
           <div className="position-table-wrap">
             <table className="position-table">
@@ -163,7 +168,7 @@ export default function TaxHarvestingPanel({ ledger, transactions, entries, hold
               ))}</tbody>
             </table>
           </div>
-        ) : <p className="home-note">No eligible unrealised-loss lots can be calculated yet. Connect Zerodha to load current holding prices and ensure acquisition history is complete.</p>}
+        ) : <p className="home-note">No eligible unrealised-loss lots can be calculated yet. Connect Zerodha, reconcile quantities and resolve instrument-level ledger warnings to see candidates.</p>}
         <p className="home-note">* Tax bucket assumes a sale on 26 March 2027 as a provisional planning date. 28 March 2027 is a Sunday; the actual last eligible trading session and tax transfer date must be checked against the exchange calendar and current rules.</p>
       </div>
 
