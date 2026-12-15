@@ -40,4 +40,23 @@ describe("calculateTaxHarvesting", () => {
     expect(result.remainingStcgLossTarget).toBe(50000);
     expect(result.remainingLtcgLossTarget).toBe(75000);
   });
+  it("classifies FIFO allocations using the more-than-12-month holding period", () => {
+    const ledger = {
+      ...emptyLedger,
+      instruments: [{
+        instrumentId: "NSE:INE002A01018",
+        realizedSales: [{
+          transactionId: "sale-1", instrumentId: "NSE:INE002A01018", soldAt: "2026-12-01", quantity: 2, netProceeds: 300, costBasis: 220, gain: 80,
+          allocations: [
+            { lotTransactionId: "buy-old", acquiredAt: "2025-01-01", quantity: 1, costBasis: 100, netProceeds: 150, gain: 50 },
+            { lotTransactionId: "buy-new", acquiredAt: "2026-06-01", quantity: 1, costBasis: 120, netProceeds: 150, gain: 30 },
+          ],
+        }],
+      } as unknown as LedgerResult["instruments"][number]],
+    } as LedgerResult;
+    const result = calculateTaxHarvesting(ledger, [{ transactionId: "sale-1", kind: "sell", instrumentId: "NSE:INE002A01018", occurredAt: "2026-12-01", currency: "INR", quantity: 2, unitPrice: 150, source: { fileName: "x", rowNumber: 1 } }], [], "2026-27");
+    expect(result.zerodhaLtcg).toBe(50);
+    expect(result.zerodhaStcg).toBe(30);
+  });
+
 });
