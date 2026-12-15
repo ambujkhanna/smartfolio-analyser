@@ -1,16 +1,17 @@
 # Smartfolio Analyser
 
-Smartfolio Analyser is being built to help Indian investors understand portfolio performance across complete investment lifecycles—including partial sales, closed positions, and later re-entry into the same instrument. The current branch supports browser-side CSV/TXT preview, calculation preview, market-data adapter code, a read-only Zerodha Kite Connect integration, and a holdings-to-ledger quantity reconciliation preview. The user verified that the Preview app successfully retrieves holdings, positions, current-day orders, and current-day trades.
+Smartfolio Analyser is being built to help Indian investors understand portfolio performance across complete investment lifecycles—including partial sales, closed positions, and later re-entry into the same instrument. The main branch supports Zerodha trade history, FIFO portfolio lifecycle tracking, reconciliation, alerts and recovery views. The feature branch `feature/tax-harvesting` adds a taxpayer-level Tax Harvesting tab with FY 2026–27 estimates, FIFO sale-lot classification, external broker STCG/LTCG entry and unrealised-loss candidates. This feature branch is under CI and owner review; it is not merged to Production.
 
 - Repository: https://github.com/ambujkhanna/smartfolio-analyser
 - Implementation branch: `feat/reliable-pnl-foundation`
 - Implementation plan: [plan.md](plan.md)
 - Live progress: [progress.md](progress.md)
 - Accounting rules: [docs/ACCOUNTING_RULES.md](docs/ACCOUNTING_RULES.md)
+- Tax harvesting rules and limitations: [docs/TAX_HARVESTING_RULES.md](docs/TAX_HARVESTING_RULES.md)
 - Market-data provider review: [docs/MARKET_DATA_PROVIDER_REVIEW.md](docs/MARKET_DATA_PROVIDER_REVIEW.md)
 - Zerodha connector setup and troubleshooting: [docs/ZERODHA_CONNECT.md](docs/ZERODHA_CONNECT.md)
 
-> **Status and accuracy notice:** The application provides browser-side CSV preview and a calculation preview using accepted rows. Live quotes are not connected, so open-position market value and dependent P&L can remain unavailable. The product is still under development; do not use it for financial, tax, or trading decisions. No sample market prices or fallback prices are used by the current code.
+> **Status and accuracy notice:** Portfolio figures depend on complete transaction history and validated prices. The tax-harvesting feature is an estimate, not a tax return or financial advice; it currently assumes listed-equity STT eligibility, excludes brought-forward losses and charges, and does not execute trades. See [Tax Harvesting Rules](docs/TAX_HARVESTING_RULES.md).
 
 ## Quick reference: deployment, environments and accounts
 
