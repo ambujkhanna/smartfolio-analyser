@@ -1,8 +1,8 @@
 # Smartfolio Analyser — Progress Tracker
 
-**Last updated:** 11 November 2026  
+**Last updated:** 15 December 2026  
 **Repository:** https://github.com/ambujkhanna/smartfolio-analyser  
-**Implementation branch:** `feat/reliable-pnl-foundation`  
+**Source-of-truth branch:** `main` · **Active feature branch:** `feature/tax-harvesting`  
 **Documentation PR:** https://github.com/ambujkhanna/smartfolio-analyser/pull/1
 
 > This file is updated after each implementation task. Status reflects verified repository state and checks actually run.
